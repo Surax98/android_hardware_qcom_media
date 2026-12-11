@@ -1,0 +1,10 @@
+// judyln: this OMX HAL matches the msm-4.9 vidc driver. The 5.4 kernel runs the 4.14 vidc driver, so the
+// device takes hardware/qcom-caf/sm8150/media; a namespace of its own keeps these modules out of the
+// exported hardware/qcom-caf/sdm845 namespace.
+soong_namespace {
+    imports: [
+        "hardware/qcom-caf/sdm845",
+        "vendor/qcom/opensource/commonsys-intf/display",
+        "vendor/qcom/opensource/display",
+    ],
+}
