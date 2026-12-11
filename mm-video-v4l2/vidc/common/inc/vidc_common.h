@@ -38,6 +38,22 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #endif
 
 // BitMask Management logic
+/*
+ * judyln (SDM845, Linux 5.4, tama msm_legacy vidc): that driver's uapi renamed a few LA.UM.8.x names.
+ * HEVC profiles: V4L2_CID_MPEG_VIDC_VIDEO_HEVC_PROFILE takes the upstream values (msm_venc.c).
+ */
+#include <linux/videodev2.h>
+#include <vidc/media/msm_media_info.h>
+#ifndef V4L2_MPEG_VIDC_VIDEO_HEVC_PROFILE_MAIN
+#define V4L2_MPEG_VIDC_VIDEO_HEVC_PROFILE_MAIN V4L2_MPEG_VIDEO_HEVC_PROFILE_MAIN
+#define V4L2_MPEG_VIDC_VIDEO_HEVC_PROFILE_MAIN10 V4L2_MPEG_VIDEO_HEVC_PROFILE_MAIN_10
+#define V4L2_MPEG_VIDC_VIDEO_HEVC_PROFILE_MAIN_STILL_PIC V4L2_MPEG_VIDEO_HEVC_PROFILE_MAIN_STILL_PICTURE
+#endif
+/* OMX extradata type of VQZip stats (msm-4.9 media/msm_vidc.h value) */
+#ifndef MSM_VIDC_EXTRADATA_YUVSTATS_INFO
+#define MSM_VIDC_EXTRADATA_YUVSTATS_INFO 0x7F100007
+#endif
+
 #define BITS_PER_INDEX                          64
 #define BITMASK_FLAG(mIndex)                    ((uint64_t)1 \
     << ((mIndex) % BITS_PER_INDEX))

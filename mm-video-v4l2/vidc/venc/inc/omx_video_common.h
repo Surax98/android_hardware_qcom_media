@@ -41,6 +41,9 @@ ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <linux/dma-buf.h>
 #else
 #include <linux/ion.h>
+/* judyln: legacy ION v1 kernel ABI; the libion API and dma-buf sync are still used */
+#include <ion/ion.h>
+#include <linux/dma-buf.h>
 #endif
 #endif
 #ifdef _ANDROID_

@@ -1,0 +1,10 @@
+// judyln (SDM845 on Linux 5.4): this HAL is paired with the msm_legacy (4.14) vidc driver, while display
+// and audio stay on hardware/qcom-caf/sdm845. A namespace of its own lets the device export only this media
+// tree; it builds against the sdm845 display HAL (gralloc headers, libqdMetaData) that runs on the device.
+soong_namespace {
+    imports: [
+        "hardware/qcom-caf/sdm845",
+        "vendor/qcom/opensource/commonsys-intf/display",
+        "vendor/qcom/opensource/display",
+    ],
+}

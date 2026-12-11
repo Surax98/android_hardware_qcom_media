@@ -11416,6 +11416,15 @@ bool omx_vdec::handle_extradata(OMX_BUFFERHEADERTYPE *p_buf_hdr)
                             m_extradata_info.output_width = output_crop_payload->width;
                             m_extradata_info.output_height = output_crop_payload->height;
                             m_extradata_info.output_crop_updated = OMX_TRUE;
+#ifdef VENUS_USES_LEGACY_MISR_INFO
+                            /* SDM845 venus firmware writes one MISR set per view */
+                            for (unsigned int v = 0; v < 2; v++)
+                                DEBUG_PRINT_HIGH("MISR%u: %x %x %x %x\n", v,
+                                    output_crop_payload->misr_info[v].misr_dpb_luma,
+                                    output_crop_payload->misr_info[v].misr_dpb_chroma,
+                                    output_crop_payload->misr_info[v].misr_opb_luma,
+                                    output_crop_payload->misr_info[v].misr_opb_chroma);
+#else
                             for(unsigned int m=0; m<output_crop_payload->misr_info[0].misr_set; m++) {
                             DEBUG_PRINT_HIGH("MISR0: %x %x %x %x\n",
                                 output_crop_payload->misr_info[0].misr_dpb_luma[m],
@@ -11430,6 +11439,7 @@ bool omx_vdec::handle_extradata(OMX_BUFFERHEADERTYPE *p_buf_hdr)
                                                  output_crop_payload->misr_info[1].misr_opb_luma[m],
                                                  output_crop_payload->misr_info[1].misr_opb_chroma[m]);
                             }
+#endif
                             memcpy(m_extradata_info.misr_info, output_crop_payload->misr_info, 2 * sizeof(msm_vidc_misr_info));
                             if (client_extradata & OMX_OUTPUTCROP_EXTRADATA) {
                                 if (p_client_extra) {
@@ -13149,7 +13159,11 @@ bool omx_vdec::prefetch_buffers(unsigned long prefetch_count,
 {
     struct ion_prefetch_data prefetch_data;
     struct ion_prefetch_regions regions;
+#if TARGET_ION_ABI_VERSION >= 2
     __u64 sizes[prefetch_count];
+#else
+    size_t sizes[prefetch_count]; /* legacy ION v1: struct ion_prefetch_regions.sizes is size_t * */
+#endif
     int rc, ion_fd = ion_open();
     if (ion_fd < 0) {
         DEBUG_PRINT_ERROR("%s: Ion fd open failed : %d", __func__, ion_fd);

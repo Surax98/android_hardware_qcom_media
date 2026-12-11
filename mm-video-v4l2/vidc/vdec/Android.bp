@@ -21,7 +21,6 @@ cc_library_shared {
 
     include_dirs: [
         "system/memory/libion/include",
-        "system/memory/libion/kernel-headers",
     ],
 
     header_libs: [
