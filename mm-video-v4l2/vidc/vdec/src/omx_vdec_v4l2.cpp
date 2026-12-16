@@ -1119,12 +1119,10 @@ OMX_ERRORTYPE omx_vdec::decide_dpb_buffer_mode()
     if (is_client_dest_format_non_ubwc){
         // Assuming all the else blocks are for 8 bit depth
         if (dpb_bit_depth == MSM_VIDC_BIT_DEPTH_10) {
+            // Flexible YUV420 is 8-bit: keep NV12 from the split output rather
+            // than P010_VENUS, which ColorConverter cannot read (10-bit HEVC
+            // thumbnails and ByteBuffer decodes failed).
             enable_split = true;
-            if(is_flexible_format){ // if flexible formats are expected, P010 is set for 10bit cases here
-                 drv_ctx.output_format = VDEC_YUV_FORMAT_P010_VENUS;
-                 capture_capability = V4L2_PIX_FMT_SDE_Y_CBCR_H2V2_P010_VENUS;
-                 capability_changed = true;
-            }
         } else  if (m_progressive == MSM_VIDC_PIC_STRUCT_PROGRESSIVE &&
                     eCompressionFormat != OMX_VIDEO_CodingMPEG2) {
             enable_split = true;
@@ -10458,6 +10456,14 @@ OMX_ERRORTYPE omx_vdec::update_portdef(OMX_PARAM_PORTDEFINITIONTYPE *portDefn)
            portDefn->format.video.nStride = ALIGN(drv_ctx.video_resolution.frame_width, 16);
            portDefn->format.video.nSliceHeight = drv_ctx.video_resolution.frame_height;
     }
+    // 10-bit stream, flexible client, linear NV12 split output: report the
+    // standard semi-planar format with the Venus stride/scanlines kept (same
+    // layout, UV at stride x scanlines). ColorConverter cannot read 32m.
+    if (portDefn->nPortIndex == OMX_CORE_OUTPUT_PORT_INDEX && is_flexible_format &&
+            dpb_bit_depth == MSM_VIDC_BIT_DEPTH_10 &&
+            portDefn->format.video.eColorFormat ==
+            (OMX_COLOR_FORMATTYPE)QOMX_COLOR_FORMATYUV420PackedSemiPlanar32m)
+        portDefn->format.video.eColorFormat = OMX_COLOR_FormatYUV420SemiPlanar;
     DEBUG_PRINT_HIGH("update_portdef(%u): Width = %u Height = %u Stride = %d "
             "SliceHeight = %u eColorFormat = %d nBufSize %u nBufCnt %u",
             (unsigned int)portDefn->nPortIndex,
